@@ -1,0 +1,40 @@
+import argparse
+from job_manager import JobManager
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=["submit", "status", "logs", "result", "stop-workers"], help="Command to execute")
+    parser.add_argument("value", nargs="?", help="Value for the command (optional)")
+    args = parser.parse_args()
+
+    manager = JobManager()
+
+    if args.command == "submit":
+        job_id = manager.enqueue({"command": args.value})
+        print(f"✅ Job submitted! Job ID: {job_id}")
+
+    elif args.command == "status":
+        job_id = args.value
+        status = manager.get_job_status(job_id)
+        print(f"📍 Job {job_id} Status: {status}")
+
+    elif args.command == "logs":
+        jobs = manager.list_jobs()
+        print("🧾 Job Logs:")
+        for job in jobs:
+            print(job)
+
+    elif args.command == "result":
+        job_id = args.value
+        result = manager.get_job_result(job_id)
+        if result:
+            print(f"📄 Result for Job {job_id}:\n{result}")
+        else:
+            print(f"⚠️ No result found for Job {job_id}. It may still be processing or failed.")
+
+    elif args.command == "stop-workers":
+        manager.set_control("workers_should_stop", "1")
+        print("🛑 All workers have been instructed to stop gracefully.")
+
+if __name__ == "__main__":
+    main()
